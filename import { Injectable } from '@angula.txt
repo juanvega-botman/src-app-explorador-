@@ -1,0 +1,66 @@
+import { Injectable } from '@angular/core';
+
+export interface ElementoItem {
+  id: number;
+  nombre: string;
+  categoria: string;
+  notas: string;
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class CatalogoService {
+  private items: ElementoItem[] = [
+    { id: 1, nombre: 'Revisar apuntes', categoria: 'Estudio', notas: 'Repasar rutas y módulos.' },
+    { id: 2, nombre: 'Comprar café', categoria: 'Hogar', notas: 'Molido medio para cafetera.' },
+    { id: 3, nombre: 'Ajustar estilos', categoria: 'Código', notas: 'Probar en Android.' },
+  ];
+
+  private extras: ElementoItem[] = [
+    { id: 4, nombre: 'Ordenar escritorio', categoria: 'Hogar', notas: 'Separar cables y libretas.' },
+    { id: 5, nombre: 'Leer documentación', categoria: 'Estudio', notas: 'Revisar listas y gestos.' },
+    { id: 6, nombre: 'Subir cambios', categoria: 'Código', notas: 'Verificar rama principal.' },
+  ];
+
+  private contador = 7;
+
+  listar(): ElementoItem[] {
+    return this.items;
+  }
+
+  buscar(texto: string): ElementoItem[] {
+    const filtro = texto.trim().toLowerCase();
+    if (!filtro) {
+      return this.items;
+    }
+    return this.items.filter(
+      (item) =>
+        item.nombre.toLowerCase().includes(filtro) ||
+        item.categoria.toLowerCase().includes(filtro)
+    );
+  }
+
+  obtenerPorId(id: number): ElementoItem | undefined {
+    return this.items.find((item) => item.id === id);
+  }
+
+  agregarNuevo(): ElementoItem {
+    const base = this.extras[(this.contador - 7) % this.extras.length];
+    const nuevo: ElementoItem = {
+      id: this.contador++,
+      nombre: `${base.nombre} #${this.contador - 1}`,
+      categoria: base.categoria,
+      notas: base.notas,
+    };
+    this.items = [nuevo, ...this.items];
+    return nuevo;
+  }
+
+  actualizarCategoria(id: number, categoria: string): void {
+    const encontrado = this.items.find((item) => item.id === id);
+    if (encontrado) {
+      encontrado.categoria = categoria;
+    }
+  }
+}

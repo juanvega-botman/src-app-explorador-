@@ -1,0 +1,88 @@
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { RouterExtensions } from '@nativescript/angular';
+import { View, action } from '@nativescript/core';
+import { PullToRefresh } from '@nativescript/pulltorefresh';
+import { ToastDuration, Toasty } from '@nativescript/toasty';
+import { CatalogoService, ElementoItem } from '../services/catalogo.service';
+
+@Component({
+  selector: 'ns-explorador',
+  templateUrl: './explorador.component.html',
+})
+export class ExploradorComponent implements OnInit {
+  @ViewChild('iconoAnimado', { static: false }) iconoAnimado?: ElementRef<View>;
+
+  terminoBusqueda = '';
+  resultados: ElementoItem[] = [];
+  categorias = ['Estudio', 'Hogar', 'Código', 'Personal'];
+
+  constructor(
+    private catalogoService: CatalogoService,
+    private router: RouterExtensions
+  ) {}
+
+  ngOnInit(): void {
+    this.refrescarLista();
+  }
+
+  refrescarLista(): void {
+    this.resultados = this.catalogoService.buscar(this.terminoBusqueda);
+  }
+
+  onBuscar(): void {
+    this.refrescarLista();
+  }
+
+  onPullToRefresh(args: { object: PullToRefresh }): void {
+    const pull = args.object;
+    const agregado = this.catalogoService.agregarNuevo();
+    this.refrescarLista();
+    pull.refreshing = false;
+    this.mostrarToast(`Agregado: ${agregado.nombre}`);
+  }
+
+  onItemTap(args: { index: number }): void {
+    const item = this.resultados[args.index];
+    if (item) {
+      this.router.navigate(['/explorador/detalle', item.id]);
+    }
+  }
+
+  async cambiarCategoria(item: ElementoItem): Promise<void> {
+    const seleccion = await action({
+      message: `Categoría para "${item.nombre}"`,
+      cancelButtonText: 'Cancelar',
+      actions: this.categorias,
+    });
+
+    if (seleccion && seleccion !== 'Cancelar') {
+      this.catalogoService.actualizarCategoria(item.id, seleccion);
+      this.refrescarLista();
+      this.mostrarToast(`Categoría actualizada a ${seleccion}`);
+    }
+  }
+
+  onDoubleTapIcono(): void {
+    this.mostrarToast('Doble toque detectado en el ícono');
+  }
+
+  animarIcono(): void {
+    const vista = this.iconoAnimado?.nativeElement;
+    if (!vista) {
+      return;
+    }
+    vista
+      .animate({
+        rotate: vista.rotate + 360,
+        duration: 500,
+      })
+      .catch(() => {});
+  }
+
+  private mostrarToast(mensaje: string): void {
+    new Toasty({
+      text: mensaje,
+      duration: ToastDuration.SHORT,
+    }).show();
+  }
+}

@@ -1,0 +1,27 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { RouterExtensions } from '@nativescript/angular';
+import { CatalogoService, ElementoItem } from '../services/catalogo.service';
+
+@Component({
+  selector: 'ns-detalle-item',
+  templateUrl: './detalle-item.component.html',
+})
+export class DetalleItemComponent implements OnInit {
+  item?: ElementoItem;
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: RouterExtensions,
+    private catalogoService: CatalogoService
+  ) {}
+
+  ngOnInit(): void {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.item = this.catalogoService.obtenerPorId(id);
+  }
+
+  volver(): void {
+    this.router.back();
+  }
+}

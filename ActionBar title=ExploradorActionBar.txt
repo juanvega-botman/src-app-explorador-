@@ -1,0 +1,45 @@
+<ActionBar title="Explorador"></ActionBar>
+
+<StackLayout class="p-12">
+  <TextField
+    [(ngModel)]="terminoBusqueda"
+    (textChange)="onBuscar()"
+    hint="Buscar por nombre o categoría..."
+    textoMinimo="2"
+    #campoFiltro="ngModel"
+    class="input p-8 m-b-4">
+  </TextField>
+
+  <Label
+    *ngIf="campoFiltro.invalid && campoFiltro.touched"
+    text="Escribe al menos 2 caracteres para filtrar."
+    class="m-b-8">
+  </Label>
+
+  <GridLayout columns="*, auto" class="m-b-10">
+    <Label col="0" text="Resultados" verticalAlignment="center"></Label>
+    <Image
+      col="1"
+      #iconoAnimado
+      src="res://icono_accion"
+      width="28"
+      height="28"
+      (doubleTap)="onDoubleTapIcono()"
+      (tap)="animarIcono()">
+    </Image>
+  </GridLayout>
+
+  <PullToRefresh (refresh)="onPullToRefresh($event)" height="500">
+    <ListView [items]="resultados" (itemTap)="onItemTap($event)">
+      <ng-template let-item="item">
+        <FlexboxLayout justifyContent="space-between" alignItems="center" class="p-10">
+          <FlexboxLayout flexDirection="column" flexGrow="1">
+            <Label [text]="item.nombre" class="bold"></Label>
+            <Label [text]="item.categoria"></Label>
+          </FlexboxLayout>
+          <Button text="Categoría" (tap)="cambiarCategoria(item)"></Button>
+        </FlexboxLayout>
+      </ng-template>
+    </ListView>
+  </PullToRefresh>
+</StackLayout>

@@ -1,0 +1,24 @@
+import { Directive, Input } from '@angular/core';
+import { AbstractControl, NG_VALIDATORS, ValidationErrors, Validator } from '@angular/forms';
+
+@Directive({
+  selector: '[textoMinimo]',
+  providers: [
+    {
+      provide: NG_VALIDATORS,
+      useExisting: TextoMinimoDirective,
+      multi: true,
+    },
+  ],
+})
+export class TextoMinimoDirective implements Validator {
+  @Input('textoMinimo') minimo = 3;
+
+  validate(control: AbstractControl): ValidationErrors | null {
+    const valor = (control.value ?? '').toString().trim();
+    if (!valor) {
+      return null;
+    }
+    return valor.length < this.minimo ? { textoMinimo: { requerido: this.minimo } } : null;
+  }
+}

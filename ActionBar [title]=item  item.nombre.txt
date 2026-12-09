@@ -1,0 +1,9 @@
+<ActionBar [title]="item ? item.nombre : 'Detalle'">
+  <NavigationButton text="Atrás" (tap)="volver()"></NavigationButton>
+</ActionBar>
+
+<StackLayout *ngIf="item" class="p-16">
+  <Label [text]="'Nombre: ' + item.nombre" class="m-b-8"></Label>
+  <Label [text]="'Categoría: ' + item.categoria" class="m-b-8"></Label>
+  <Label [text]="item.notas" textWrap="true"></Label>
+</StackLayout>
